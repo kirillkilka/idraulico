@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F8FAFC">
+<title>Idraulico</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --navy: #0F172A;
+    --green: #16A34A;
+    --orange: #EA580C;
+    --line: #94A3B8;
+    --muted: #475569;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--navy);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.25;
+  }
+  .screen {
+    height: 100vh;
+    height: 100dvh;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  h1 { margin: 0; font-size: 26px; line-height: 1.1; font-weight: 700; letter-spacing: -0.2px; }
+  .sub { margin: 3px 0 0; font-size: 18px; color: var(--muted); font-weight: 500; }
+  h2 { margin: 0 0 6px; font-size: 19px; font-weight: 600; }
+
+  /* Selettore città a segmenti */
+  .segment[hidden] { display: none; }
+  .segment {
+    display: flex;
+    margin-top: 8px;
+    padding: 3px;
+    border: 1.5px solid var(--navy);
+    border-radius: 12px;
+    background: #fff;
+  }
+  .seg {
+    flex: 1;
+    min-height: 48px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--navy);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .seg[aria-pressed="true"] { background: var(--navy); color: #fff; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+  .choice {
+    position: relative;
+    min-height: 56px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--navy);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 6px 14px;
+    text-align: left;
+  }
+  .mark {
+    width: 24px; height: 24px; flex: none;
+    border: 1.5px solid var(--line);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--navy);
+  }
+  .mark svg { width: 14px; height: 14px; display: none; }
+  .choice[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .choice[aria-pressed="true"] .mark { background: #fff; border-color: #fff; }
+  .choice[aria-pressed="true"] .mark svg { display: block; }
+
+  /* Problemi: tessere 2x2, icona e segno in alto, testo sotto */
+  .tile { flex-direction: column; align-items: stretch; justify-content: space-between; gap: 4px; padding: 8px 10px 8px 12px; }
+  .tile .head { display: flex; align-items: center; justify-content: space-between; }
+  .tile .ico { width: 28px; height: 28px; flex: none; }
+  .tile .txt { font-size: 18px; line-height: 1.15; }
+
+  /* Zone: tre colonne */
+  .zone { justify-content: center; text-align: center; padding: 6px 24px 6px 6px; line-height: 1.15; }
+  .zone .mark { position: absolute; top: 50%; right: 5px; transform: translateY(-50%); width: 20px; height: 20px; border: 0; background: transparent; }
+  .zone .mark svg { width: 12px; height: 12px; }
+  .zone[aria-pressed="true"] .mark { background: #fff; }
+
+  .preview {
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid #9CA3AF;
+    border-radius: 12px;
+    background: #F1F5F9;
+    color: #1F2937;
+    font-size: 18px;
+  }
+
+  .actions { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+  .btn {
+    min-height: 60px;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 20px;
+    font-weight: 600;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .btn svg { width: 28px; height: 28px; flex: none; }
+  .wa { background: var(--green); }
+  .call { background: var(--orange); }
+  :focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+
+  /* Schermi bassi: tutto resta su una sola schermata */
+  @media (max-height: 720px) {
+    .screen { gap: 6px; padding-top: 6px; }
+    h1 { font-size: 24px; }
+    .sub { font-size: 17px; margin-top: 1px; }
+    h2 { font-size: 18px; margin-bottom: 4px; }
+    .segment { margin-top: 6px; }
+    .seg { min-height: 44px; }
+    .grid2, .grid3, .actions { gap: 6px; }
+    .tile { padding: 6px 10px 6px 12px; gap: 2px; }
+    .tile .ico { width: 26px; height: 26px; }
+    .tile .txt { font-size: 17px; }
+    .preview { padding: 6px 10px; font-size: 17px; }
+    .btn { min-height: 56px; }
+  }
+  @media (max-height: 640px) {
+    h1 { font-size: 22px; }
+    .sub { font-size: 16px; }
+    .tile .txt, .preview { font-size: 16px; }
+    .tile .ico { width: 24px; height: 24px; }
+    .tile .mark { width: 22px; height: 22px; }
+    .btn { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<main class="screen">
+  <header>
+    <h1>Idraulico</h1>
+    <p class="sub">Intervento rapido a domicilio</p>
+    <div class="segment" id="cities" role="group" aria-label="Città"></div>
+  </header>
+
+  <section>
+    <h2>Che problema hai?</h2>
+    <div class="grid2" id="problems"></div>
+  </section>
+
+  <section>
+    <h2>In che zona sei?</h2>
+    <div class="grid3" id="zones"></div>
+  </section>
+
+  <p class="preview" id="preview" aria-live="polite"></p>
+
+  <nav class="actions">
+    <a class="btn wa" id="wa" href="#" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23s8.23 3.69 8.23 8.23-3.7 8.24-8.23 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.42h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07s.89 2.4 1.01 2.56c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg>
+      Scrivi su WhatsApp
+    </a>
+    <a class="btn call" id="call" href="#">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg>
+      Chiama ora
+    </a>
+  </nav>
+</main>
+
+<script>
+  // Modifica qui: numero, città, zone e problemi. Il resto del codice non va toccato.
+  const config = {
+    phone: "+39 340 158 4376",
+    cities: {
+      "Milano":    ["Centro", "Navigli", "Loreto"],
+      "Gallipoli": ["Centro", "Baia Verde", "Lido San Giovanni"]
+    },
+    defaultCity: "Milano",
+    // icon: nome dell'icona tra quelle in ICONS
+    // text: come appare la frase nel messaggio ("ho un problema di ...")
+    problems: [
+      { icon: "drop",   label: "Perdita d'acqua",                         text: "perdita d'acqua" },
+      { icon: "pipe",   label: "Scarico bloccato",                        text: "scarico bloccato" },
+      { icon: "wrench", label: "Rubinetto o caldaia",                     text: "rubinetto o caldaia" },
+      { icon: "fan",    label: "Pulizia e igienizzazione condizionatori", text: "pulizia e igienizzazione condizionatori" }
+    ],
+    // {problem}, {city}, {zone} vengono sostituiti automaticamente
+    message: "Ciao, ho un problema di {problem} a {city} zona {zone}. Quando puoi passare?"
+  };
+
+  const S = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  const ICONS = {
+    drop:   '<svg class="ico" ' + S + '><path d="M12 3c3.6 4.3 6 7.4 6 10.5a6 6 0 0 1-12 0C6 10.4 8.4 7.3 12 3z"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2.2 2.2"/></svg>',
+    pipe:   '<svg class="ico" ' + S + '><path d="M4 7h9a3 3 0 0 1 3 3v7"/><path d="M2.5 5.5v3M14.5 17h3M13.5 17v3h5v-3"/><path d="M4 7v-1.5"/></svg>',
+    wrench: '<svg class="ico" ' + S + '><path d="M14.5 6.5a4 4 0 0 0 4.9 4.9l-1.6-1.6-2.4.4.4-2.4-1.6-1.6a4 4 0 0 0-1.7.3z"/><path d="M13.2 10.8L5 19a1.6 1.6 0 0 0 2.3 2.3l8.2-8.2"/></svg>',
+    // condizionatore: unità a muro con tre flussi d'aria
+    fan:    '<svg class="ico" ' + S + '><rect x="3" y="4" width="18" height="8" rx="2"/><path d="M6 9h12"/><path d="M8 15.5v2.5M12 15.5v4.5M16 15.5v2.5"/></svg>'
+  };
+  const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+
+  const state = { city: config.defaultCity, problem: 0, zone: 0 };
+  const digits = config.phone.replace(/\D/g, "");
+  const $ = id => document.getElementById(id);
+
+  function makeButton(cls, html, pressed, onClick) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = cls;
+    b.innerHTML = html;
+    b.setAttribute("aria-pressed", pressed ? "true" : "false");
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  function esc(s) {
+    return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  const mark = '<span class="mark">' + CHECK + '</span>';
+
+  function render() {
+    const zones = config.cities[state.city];
+
+    // Con una sola città il selettore non serve
+    $("cities").hidden = Object.keys(config.cities).length < 2;
+    $("cities").replaceChildren(...Object.keys(config.cities).map(name =>
+      makeButton("seg", esc(name), name === state.city, () => {
+        state.city = name;
+        state.zone = 0;
+        render();
+      })
+    ));
+
+    $("problems").replaceChildren(...config.problems.map((p, i) =>
+      makeButton("choice tile",
+        '<span class="head">' + ICONS[p.icon] + mark + '</span><span class="txt">' + esc(p.label) + '</span>',
+        i === state.problem, () => { state.problem = i; render(); })
+    ));
+
+    $("zones").replaceChildren(...zones.map((z, i) =>
+      makeButton("choice zone", esc(z) + mark, i === state.zone, () => { state.zone = i; render(); })
+    ));
+
+    const text = config.message
+      .replace("{problem}", config.problems[state.problem].text)
+      .replace("{city}", state.city)
+      .replace("{zone}", zones[state.zone]);
+
+    $("preview").textContent = text;
+    $("wa").href = "https://wa.me/" + digits + "?text=" + encodeURIComponent(text);
+    $("call").href = "tel:+" + digits;
+  }
+
+  render();
+</script>
+</body>
+</html>
